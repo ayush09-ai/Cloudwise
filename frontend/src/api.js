@@ -7,3 +7,11 @@ export async function getHealth() {
   }
   return response.json();
 }
+
+export async function getRules() {
+  const response = await fetch(`${API_BASE_URL}/api/rules`);
+  if (!response.ok) {
+    throw new Error(`Failed to load decision rules (${response.status})`);
+  }
+  return response.json();
+}

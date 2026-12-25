@@ -1,40 +1,25 @@
-import { useEffect, useState } from 'react';
-import { getHealth } from './api.js';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import NewEstimatePage from './pages/NewEstimatePage.jsx';
+import SavedScenariosPage from './pages/SavedScenariosPage.jsx';
+import ScenarioDetailPage from './pages/ScenarioDetailPage.jsx';
+import ComparePage from './pages/ComparePage.jsx';
+import HowWeDecidePage from './pages/HowWeDecidePage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
 export default function App() {
-  const [status, setStatus] = useState('checking');
-  const [commit, setCommit] = useState('');
-
-  useEffect(() => {
-    let active = true;
-
-    getHealth()
-      .then((data) => {
-        if (!active) return;
-        setCommit(data?.commit || 'unknown');
-        setStatus('connected');
-      })
-      .catch(() => {
-        if (!active) return;
-        setStatus('error');
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  let statusText = 'Backend: checking...';
-  if (status === 'connected') {
-    statusText = `Backend: connected (commit ${commit})`;
-  } else if (status === 'error') {
-    statusText = 'Backend: not reachable';
-  }
-
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>
-      <h1>CloudWise</h1>
-      <p>{statusText}</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<NewEstimatePage />} />
+          <Route path="/scenarios" element={<SavedScenariosPage />} />
+          <Route path="/scenario/:id" element={<ScenarioDetailPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/how-we-decide" element={<HowWeDecidePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
