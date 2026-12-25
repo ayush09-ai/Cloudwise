@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { postEstimate } from '../api.js';
+import { useNavigate } from 'react-router-dom';
+import { postEstimate, saveScenario } from '../api.js';
 import CostTable from '../components/CostTable.jsx';
 import ElasticityChart from '../components/ElasticityChart.jsx';
 import Recommendation from '../components/Recommendation.jsx';
@@ -12,6 +13,8 @@ function parseStrictNumber(raw) {
 }
 
 export default function NewEstimatePage() {
+  const navigate = useNavigate();
+
   const [users, setUsers] = useState('200');
   const [storageGB, setStorageGB] = useState('100');
   const [dataOutGB, setDataOutGB] = useState('50');
@@ -26,6 +29,17 @@ export default function NewEstimatePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const [scenarioName, setScenarioName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  function markDirty() {
+    if (result) {
+      setIsDirty(true);
+    }
+  }
 
   function handleTemplateChange(e) {
     const key = e.target.value;
@@ -33,16 +47,19 @@ export default function NewEstimatePage() {
     if (TRAFFIC_TEMPLATES[key]) {
       setTraffic(TRAFFIC_TEMPLATES[key].values.map(String));
     }
+    markDirty();
   }
 
   function handleHourChange(index, value) {
     setTemplateKey('custom');
     setTraffic((prev) => prev.map((item, i) => (i === index ? value : item)));
+    markDirty();
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setSaveError('');
 
     const parsedUsers = parseStrictNumber(users);
     if (parsedUsers === null || !Number.isInteger(parsedUsers) || parsedUsers < 1) {
@@ -84,11 +101,40 @@ export default function NewEstimatePage() {
         traffic: parsedTraffic,
       });
       setResult(data);
+      setIsDirty(false);
     } catch (err) {
       setResult(null);
       setError(err.message || 'Failed to calculate estimate.');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleSave(e) {
+    e.preventDefault();
+    if (!result || isDirty || saving) return;
+
+    setSaveError('');
+    const trimmed = scenarioName.trim();
+    if (!trimmed) {
+      setSaveError('Please enter a scenario name.');
+      return;
+    }
+    if (trimmed.length > 60) {
+      setSaveError('Scenario name must be at most 60 characters.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const saved = await saveScenario({
+        ...result.input,
+        name: trimmed,
+      });
+      navigate(`/scenario/${saved.id}`);
+    } catch (err) {
+      setSaveError(err.message || 'Failed to save scenario.');
+      setSaving(false);
     }
   }
 
@@ -106,7 +152,10 @@ export default function NewEstimatePage() {
                 min="1"
                 step="1"
                 value={users}
-                onChange={(e) => setUsers(e.target.value)}
+                onChange={(e) => {
+                  setUsers(e.target.value);
+                  markDirty();
+                }}
               />
             </div>
 
@@ -118,7 +167,10 @@ export default function NewEstimatePage() {
                 min="0"
                 step="any"
                 value={storageGB}
-                onChange={(e) => setStorageGB(e.target.value)}
+                onChange={(e) => {
+                  setStorageGB(e.target.value);
+                  markDirty();
+                }}
               />
             </div>
 
@@ -130,7 +182,10 @@ export default function NewEstimatePage() {
                 min="0"
                 step="any"
                 value={dataOutGB}
-                onChange={(e) => setDataOutGB(e.target.value)}
+                onChange={(e) => {
+                  setDataOutGB(e.target.value);
+                  markDirty();
+                }}
               />
             </div>
           </div>
@@ -140,7 +195,10 @@ export default function NewEstimatePage() {
               <input
                 type="checkbox"
                 checked={osControl}
-                onChange={(e) => setOsControl(e.target.checked)}
+                onChange={(e) => {
+                  setOsControl(e.target.checked);
+                  markDirty();
+                }}
               />
               OS-level control needed
             </label>
@@ -149,7 +207,10 @@ export default function NewEstimatePage() {
               <input
                 type="checkbox"
                 checked={dataOnCampus}
-                onChange={(e) => setDataOnCampus(e.target.checked)}
+                onChange={(e) => {
+                  setDataOnCampus(e.target.checked);
+                  markDirty();
+                }}
               />
               Data must stay on campus
             </label>
@@ -158,7 +219,10 @@ export default function NewEstimatePage() {
               <input
                 type="checkbox"
                 checked={sharedWithColleges}
-                onChange={(e) => setSharedWithColleges(e.target.checked)}
+                onChange={(e) => {
+                  setSharedWithColleges(e.target.checked);
+                  markDirty();
+                }}
               />
               Shared with other colleges
             </label>
@@ -216,6 +280,44 @@ export default function NewEstimatePage() {
           <Recommendation recommendation={result.recommendation} />
           <CostTable costs={result.costs} />
           <ElasticityChart costs={result.costs} />
+
+          <section className="card">
+            <h2 style={{ marginTop: 0 }}>Save This Scenario</h2>
+            <form onSubmit={handleSave} noValidate>
+              <div className="save-row">
+                <div className="field">
+                  <label htmlFor="scenario-name">Scenario name</label>
+                  <input
+                    id="scenario-name"
+                    type="text"
+                    maxLength={60}
+                    placeholder="e.g. College ERP - Peak Semester"
+                    value={scenarioName}
+                    onChange={(e) => setScenarioName(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={saving || isDirty}
+                >
+                  {saving ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+
+              {isDirty && (
+                <p className="muted" style={{ marginBottom: 0, marginTop: '0.6rem' }}>
+                  Inputs changed — click Get Estimate to recalculate before saving.
+                </p>
+              )}
+
+              {saveError && (
+                <p className="error-box" style={{ marginBottom: 0, marginTop: '0.75rem' }}>
+                  {saveError}
+                </p>
+              )}
+            </form>
+          </section>
         </>
       )}
     </div>

@@ -29,3 +29,37 @@ export async function postEstimate(payload) {
   }
   return data;
 }
+
+export async function saveScenario(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/scenarios`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.error || `Failed to save scenario (${response.status})`);
+  }
+  return data;
+}
+
+export async function getScenarios() {
+  const response = await fetch(`${API_BASE_URL}/api/scenarios`);
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.error || `Failed to load scenarios (${response.status})`);
+  }
+  return data;
+}
+
+export async function getScenario(id) {
+  const response = await fetch(`${API_BASE_URL}/api/scenarios/${encodeURIComponent(id)}`);
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const err = new Error(data?.error || `Failed to load scenario (${response.status})`);
+    err.status = response.status;
+    throw err;
+  }
+  return data;
+}
