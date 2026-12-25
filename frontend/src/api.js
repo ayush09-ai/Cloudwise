@@ -15,3 +15,17 @@ export async function getRules() {
   }
   return response.json();
 }
+
+export async function postEstimate(payload) {
+  const response = await fetch(`${API_BASE_URL}/api/estimate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.error || `Estimate failed (${response.status})`);
+  }
+  return data;
+}
