@@ -29,6 +29,7 @@
 
 // startServer();
 
+import 'dotenv/config';
 import dns from 'node:dns';
 import app from './app.js';
 import config from './config/index.js';
