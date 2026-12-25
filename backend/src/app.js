@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import healthRouter from './routes/health.js';
+import apiRouter from './routes/api.js';
 
 const app = express();
 
@@ -27,5 +28,6 @@ app.get('/', (req, res) => {
 });
 
 app.use('/health', healthRouter);
+app.use('/api', apiRouter);
 
 export default app;
