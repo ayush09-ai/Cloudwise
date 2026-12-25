@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { postEstimate } from '../api.js';
+import CostTable from '../components/CostTable.jsx';
+import Recommendation from '../components/Recommendation.jsx';
 import { formatHourLabel, TRAFFIC_TEMPLATES } from '../templates.js';
 
 function parseStrictNumber(raw) {
@@ -209,41 +211,10 @@ export default function NewEstimatePage() {
       </section>
 
       {result && (
-        <section className="card">
-          <h2 style={{ marginTop: 0 }}>Recommendation & 30-Day Totals</h2>
-          <p>
-            <strong>Service Model:</strong> {result.recommendation.serviceModel}
-            {' | '}
-            <strong>Deployment Model:</strong> {result.recommendation.deploymentModel}
-          </p>
-
-          <div className="summary-grid">
-            <div className="stat-box">
-              <div className="stat-label">
-                On-demand IaaS ({result.costs.iaasOnDemand.size})
-              </div>
-              <div className="stat-value">₹{result.costs.iaasOnDemand.total}</div>
-            </div>
-            <div className="stat-box">
-              <div className="stat-label">
-                Reserved IaaS ({result.costs.iaasReserved.size})
-              </div>
-              <div className="stat-value">₹{result.costs.iaasReserved.total}</div>
-            </div>
-            <div className="stat-box">
-              <div className="stat-label">PaaS</div>
-              <div className="stat-value">₹{result.costs.paas.total}</div>
-            </div>
-            <div className="stat-box">
-              <div className="stat-label">SaaS</div>
-              <div className="stat-value">₹{result.costs.saas.total}</div>
-            </div>
-            <div className="stat-box">
-              <div className="stat-label">On-premise</div>
-              <div className="stat-value">₹{result.costs.onPrem.total}</div>
-            </div>
-          </div>
-        </section>
+        <>
+          <Recommendation recommendation={result.recommendation} />
+          <CostTable costs={result.costs} />
+        </>
       )}
     </div>
   );
