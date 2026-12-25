@@ -438,3 +438,35 @@ body {
   border-color: var(--primary);
   background: var(--primary-soft);
 }
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .navbar,
+  .footer,
+  .no-print,
+  button,
+  .toggle-group {
+    display: none !important;
+  }
+
+  .main-content {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .card {
+    break-inside: avoid;
+    border-color: #cbd5e1;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .cost-table {
+    min-width: 0;
+  }
+}

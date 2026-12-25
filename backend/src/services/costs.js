@@ -1,4 +1,5 @@
 import config from '../config/index.js';
+import { breakEven, findMixedPlan } from './bonus.js';
 import { simulateScaling } from './scaling.js';
 
 function round2(value) {
@@ -95,5 +96,24 @@ export function calculateCosts({ users, traffic, storageGB, dataOutGB }) {
     total: onPremCompute,
   };
 
-  return { iaasOnDemand, iaasReserved, paas, saas, onPrem };
+  const mixedBase = findMixedPlan(traffic);
+  const mixed = {
+    ...mixedBase,
+    storage,
+    transfer,
+    total: round2(mixedBase.compute + storage + transfer),
+  };
+
+  const cloudMonthly = Math.min(iaasOnDemand.total, iaasReserved.total, paas.total);
+  const breakEvenResult = breakEven(cloudMonthly, servers);
+
+  return {
+    iaasOnDemand,
+    iaasReserved,
+    paas,
+    saas,
+    onPrem,
+    mixed,
+    breakEven: breakEvenResult,
+  };
 }

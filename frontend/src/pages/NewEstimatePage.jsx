@@ -4,6 +4,7 @@ import { postEstimate, saveScenario } from '../api.js';
 import CostTable from '../components/CostTable.jsx';
 import ElasticityChart from '../components/ElasticityChart.jsx';
 import Recommendation from '../components/Recommendation.jsx';
+import BonusInsights from '../components/BonusInsights.jsx';
 import { formatHourLabel, TRAFFIC_TEMPLATES } from '../templates.js';
 
 function parseStrictNumber(raw) {
@@ -280,6 +281,7 @@ export default function NewEstimatePage() {
           <Recommendation recommendation={result.recommendation} />
           <CostTable costs={result.costs} />
           <ElasticityChart costs={result.costs} />
+          <BonusInsights costs={result.costs} />
 
           <section className="card">
             <h2 style={{ marginTop: 0 }}>Save This Scenario</h2>

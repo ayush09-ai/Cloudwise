@@ -4,6 +4,7 @@ import { getScenario } from '../api.js';
 import CostTable from '../components/CostTable.jsx';
 import ElasticityChart from '../components/ElasticityChart.jsx';
 import Recommendation from '../components/Recommendation.jsx';
+import BonusInsights from '../components/BonusInsights.jsx';
 
 export default function ScenarioDetailPage() {
   const { id } = useParams();
@@ -80,9 +81,18 @@ export default function ScenarioDetailPage() {
               Saved on {new Date(createdAt).toLocaleString()}
             </p>
           </div>
-          <button type="button" className="btn-secondary" onClick={handleCopyLink}>
-            {copied ? 'Copied!' : 'Copy link'}
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }} className="no-print">
+            <button type="button" className="btn-secondary" onClick={handleCopyLink}>
+              {copied ? 'Copied!' : 'Copy link'}
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => window.print()}
+            >
+              Export PDF
+            </button>
+          </div>
         </div>
 
         <div className="summary-grid">
@@ -120,6 +130,7 @@ export default function ScenarioDetailPage() {
       <Recommendation recommendation={recommendation} />
       <CostTable costs={costs} />
       <ElasticityChart costs={costs} />
+      <BonusInsights costs={costs} />
     </div>
   );
 }
