@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { postEstimate } from '../api.js';
 import CostTable from '../components/CostTable.jsx';
+import ElasticityChart from '../components/ElasticityChart.jsx';
 import Recommendation from '../components/Recommendation.jsx';
 import { formatHourLabel, TRAFFIC_TEMPLATES } from '../templates.js';
 
@@ -214,6 +215,7 @@ export default function NewEstimatePage() {
         <>
           <Recommendation recommendation={result.recommendation} />
           <CostTable costs={result.costs} />
+          <ElasticityChart costs={result.costs} />
         </>
       )}
     </div>

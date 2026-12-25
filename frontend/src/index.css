@@ -359,3 +359,30 @@ body {
   background: #d1fae5;
   color: #065f46;
 }
+
+.toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.toggle-btn {
+  border: none;
+  background: var(--surface);
+  color: var(--muted);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.chart-box {
+  width: 100%;
+  min-height: 300px;
+}
