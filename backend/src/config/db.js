@@ -32,13 +32,15 @@ export async function connectDB() {
     console.log('MongoDB connected');
   } catch (err) {
     console.error('Error name:', err.name);
-    console.error('Error code:', err.code);
 
     if (err.reason?.servers) {
       for (const [host, server] of err.reason.servers) {
-        console.error('Server:', host);
-        console.error('Error code:', server.error?.code);
+        const cause = server.error?.cause;
+
+        console.error('Host:', host);
         console.error('Error type:', server.error?.name);
+        console.error('Cause:', cause?.name);
+        console.error('Code:', cause?.code);
       }
     }
 
