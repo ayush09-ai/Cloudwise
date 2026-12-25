@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Scenario from '../models/Scenario.js';
 import { calculateCosts } from '../services/costs.js';
 import { recommend } from '../services/recommendation.js';
@@ -34,5 +35,49 @@ export async function createScenario(req, res) {
     return res.status(201).json({ id: String(scenario._id) });
   } catch {
     return res.status(500).json({ error: 'Failed to save scenario.' });
+  }
+}
+
+export async function listScenarios(req, res) {
+  try {
+    const docs = await Scenario.find({}, 'name createdAt')
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
+
+    const scenarios = docs.map((doc) => ({
+      id: String(doc._id),
+      name: doc.name,
+      createdAt: doc.createdAt,
+    }));
+
+    return res.json(scenarios);
+  } catch {
+    return res.status(500).json({ error: 'Failed to fetch scenarios.' });
+  }
+}
+
+export async function getScenarioById(req, res) {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(404).json({ error: 'Scenario not found' });
+  }
+
+  try {
+    const doc = await Scenario.findById(id).lean();
+    if (!doc) {
+      return res.status(404).json({ error: 'Scenario not found' });
+    }
+
+    return res.json({
+      id: String(doc._id),
+      name: doc.name,
+      input: doc.input,
+      recommendation: doc.recommendation,
+      costs: doc.costs,
+      createdAt: doc.createdAt,
+    });
+  } catch {
+    return res.status(500).json({ error: 'Failed to fetch scenario.' });
   }
 }
