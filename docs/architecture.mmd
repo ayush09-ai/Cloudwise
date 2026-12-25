@@ -1,0 +1,6 @@
+flowchart LR
+  U["User (Browser)"] -->|HTTPS| V["React + Vite Frontend<br/>Vercel Hobby (PaaS)"]
+  V -->|REST JSON /api/*| R["Node.js + Express API<br/>Render Free (PaaS)"]
+  R -->|Mongoose ODM| M["MongoDB Atlas M0<br/>(SaaS / DBaaS)"]
+  G["GitHub Repository<br/>(SaaS)"] -->|Auto Deploy| V
+  G -->|Auto Deploy| R
